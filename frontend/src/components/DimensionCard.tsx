@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 import type { DimensionScore } from "../api/types";
 import { dimensionLabel, statusClass } from "../lib/colors";
 
-const COLORS = { green: "#10B981", amber: "#F59E0B", red: "#EF4444" };
+const COLORS = { green: "#059669", amber: "#D97706", red: "#B91C1C" };
 
 interface Props {
   name: string;

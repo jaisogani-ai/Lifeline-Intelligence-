@@ -9,14 +9,29 @@ import type { PortfolioRow } from "./api/types";
 export default function App() {
   const { rows, loading } = useMsmeList();
   const demo = useDemoMode();
-  const [view, setView] = useState<"msme" | "banker">("msme");
+
+  // Deep links: /?view=banker&tab=fraud&msme=suresh — used for demos & docs.
+  const deep = useMemo(() => {
+    const p = new URLSearchParams(window.location.search);
+    return { view: p.get("view"), tab: p.get("tab"), msme: p.get("msme") };
+  }, []);
+
+  const [view, setView] = useState<"msme" | "banker">(
+    deep.view === "banker" ? "banker" : "msme",
+  );
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
   useEffect(() => {
-    if (rows.length && selectedId == null) {
-      setSelectedId(rows[0].id);
+    if (!rows.length) return;
+    if (deep.msme && selectedId == null) {
+      const match = rows.find((r) => r.slug === deep.msme);
+      if (match) {
+        setSelectedId(match.id);
+        return;
+      }
     }
-  }, [rows, selectedId]);
+    if (selectedId == null) setSelectedId(rows[0].id);
+  }, [rows, selectedId, deep.msme]);
 
   const activeMsme = useMemo<PortfolioRow | null>(
     () => rows.find((r) => r.id === selectedId) ?? null,
@@ -97,8 +112,8 @@ export default function App() {
       {!loading && view === "banker" && (
         <BankerConsole
           rows={rows}
-          autoTab={demoAutoTab}
-          autoSelectedId={demo.active ? selectedId : null}
+          autoTab={demoAutoTab ?? (deep.tab as any) ?? null}
+          autoSelectedId={demo.active || deep.msme ? selectedId : null}
           highlightedProduct={highlightedProduct}
         />
       )}

@@ -182,16 +182,16 @@ function ArchGraphic() {
       <svg viewBox="0 0 640 90" className="w-full h-auto">
         <defs>
           <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" fill="#0B1E3F" />
+            <path d="M0,0 L10,5 L0,10 z" fill="#0A0F1E" />
           </marker>
         </defs>
-        <rect x="20" y="25" width="160" height="40" rx="10" fill="#0B1E3F" />
+        <rect x="20" y="25" width="160" height="40" rx="10" fill="#0A0F1E" />
         <text x="100" y="50" fill="#fff" fontFamily="Inter, sans-serif" fontSize="12" textAnchor="middle">IDBI i-MSME Express</text>
-        <line x1="180" y1="45" x2="230" y2="45" stroke="#0B1E3F" strokeWidth="2" markerEnd="url(#arr)" />
-        <rect x="240" y="25" width="160" height="40" rx="10" fill="#3E7BFA" />
+        <line x1="180" y1="45" x2="230" y2="45" stroke="#0A0F1E" strokeWidth="2" markerEnd="url(#arr)" />
+        <rect x="240" y="25" width="160" height="40" rx="10" fill="#1E3A8A" />
         <text x="320" y="50" fill="#fff" fontFamily="Inter, sans-serif" fontSize="12" textAnchor="middle">LIFELINE API</text>
-        <line x1="400" y1="45" x2="450" y2="45" stroke="#0B1E3F" strokeWidth="2" markerEnd="url(#arr)" />
-        <rect x="460" y="25" width="160" height="40" rx="10" fill="#10B981" />
+        <line x1="400" y1="45" x2="450" y2="45" stroke="#0A0F1E" strokeWidth="2" markerEnd="url(#arr)" />
+        <rect x="460" y="25" width="160" height="40" rx="10" fill="#059669" />
         <text x="540" y="50" fill="#fff" fontFamily="Inter, sans-serif" fontSize="12" textAnchor="middle">Decision + Audit</text>
       </svg>
     </div>

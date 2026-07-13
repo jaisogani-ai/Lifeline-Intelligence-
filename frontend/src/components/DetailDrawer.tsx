@@ -108,7 +108,7 @@ function ShapChart({ drivers }: { drivers: Array<{ human?: string; feature: stri
             <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11, fill: "#64748B" }} />
             <Bar dataKey="value" radius={[0, 6, 6, 0]}>
               {data.map((d, i) => (
-                <Cell key={i} fill={d.value >= 0 ? "#EF4444" : "#10B981"} />
+                <Cell key={i} fill={d.value >= 0 ? "#B91C1C" : "#059669"} />
               ))}
             </Bar>
           </BarChart>

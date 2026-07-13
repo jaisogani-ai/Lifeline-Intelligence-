@@ -24,11 +24,9 @@ import type {
 
 const BASE_URL =
   import.meta.env.VITE_API_BASE ??
-  (["5173", "5174"].includes(window.location.port)
-    ? "" // vite dev — proxied to :8000
-    : ["localhost", "127.0.0.1"].includes(window.location.hostname)
-    ? "http://localhost:8000" // local `vite preview` without proxy
-    : ""); // deployed (HF Spaces etc.) — FastAPI serves frontend, same origin
+  (window.location.port === "4173"
+    ? "http://127.0.0.1:8000" // vite preview (no proxy) → talk to local backend
+    : ""); // vite dev (proxy) AND single-origin deploys — always same origin
 
 async function fetchWithFallback<T>(url: string, opts?: RequestInit, mockKey?: string): Promise<T> {
   try {
