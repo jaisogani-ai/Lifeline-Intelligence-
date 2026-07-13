@@ -1,0 +1,26 @@
+# SECRETS — never bake into the image
+backend/.env
+.env
+*.env
+!*.env.example
+
+# Python
+backend/.venv
+**/__pycache__
+**/.pytest_cache
+
+# Regenerated at container boot by `python -m backend.data.seed`
+backend/data/lifeline.db
+backend/data/audit_chain.jsonl
+backend/data/explainer_cache.json
+backend/data/model.pkl
+
+# Node — rebuilt in stage 1
+frontend/node_modules
+frontend/dist
+
+# Misc
+.git
+.DS_Store
+*.log
+scratchpad

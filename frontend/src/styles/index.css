@@ -1,0 +1,122 @@
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/fraunces/600.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background: #fafbfd;
+    color: #0a0f1e;
+    font-family: "Inter", -apple-system, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: "tnum" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: #1e3a8a;
+    color: #f8fafc;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 5px;
+    border: 3px solid #fafbfd;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  /* Fraunces serif for hero/display numerals */
+  .display {
+    font-family: "Fraunces", ui-serif, Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    font-variant-numeric: tabular-nums;
+    font-optical-sizing: auto;
+  }
+  .mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white rounded-card border p-6;
+    border-color: rgba(15, 23, 42, 0.08);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  }
+  .card-hover {
+    @apply transition-shadow hover:shadow-cardHover;
+  }
+  /* Uppercase micro-label — the signature editorial label */
+  .micro {
+    @apply text-[11px] uppercase font-medium;
+    letter-spacing: 0.12em;
+    color: #64748b;
+  }
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium;
+  }
+  .pill-green {
+    @apply pill;
+    background: rgba(5, 150, 105, 0.08);
+    color: #059669;
+    border: 1px solid rgba(5, 150, 105, 0.24);
+  }
+  .pill-amber {
+    @apply pill;
+    background: rgba(217, 119, 6, 0.08);
+    color: #b45309;
+    border: 1px solid rgba(217, 119, 6, 0.24);
+  }
+  .pill-red {
+    @apply pill;
+    background: rgba(185, 28, 28, 0.07);
+    color: #b91c1c;
+    border: 1px solid rgba(185, 28, 28, 0.28);
+  }
+  .pill-navy {
+    @apply pill;
+    background: rgba(30, 58, 138, 0.07);
+    color: #1e3a8a;
+    border: 1px solid rgba(30, 58, 138, 0.16);
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md text-white font-medium px-4 py-2.5 text-sm transition-all disabled:opacity-50;
+    background: #1e3a8a;
+  }
+  .btn-primary:hover {
+    background: #3b5bdb;
+  }
+  .btn-primary:active {
+    transform: translateY(1px);
+  }
+  .btn-primary:focus-visible {
+    outline: 2px solid #3b5bdb;
+    outline-offset: 2px;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-white font-medium px-4 py-2.5 text-sm transition-colors;
+    color: #0f172a;
+    border: 1px solid rgba(15, 23, 42, 0.16);
+  }
+  .btn-ghost:hover {
+    background: #f8fafc;
+  }
+}

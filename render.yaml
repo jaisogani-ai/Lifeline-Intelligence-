@@ -1,0 +1,15 @@
+# Render Blueprint — deploys LIFELINE as a single free Docker web service.
+# render.com → New + → Blueprint → select this repo → Apply.
+services:
+  - type: web
+    name: lifeline
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false # Render prompts you for the value — never stored in the repo
+      - key: ANTHROPIC_MODEL
+        value: claude-haiku-4-5-20251001 # cost rule: haiku 4.5 (or claude-sonnet-5)
+      - key: PORT
+        value: "7860"
