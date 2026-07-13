@@ -16,13 +16,39 @@
 [![Tests](https://img.shields.io/badge/tests-38_passed-059669)](backend/tests)
 [![Offline-first](https://img.shields.io/badge/demo-fully_offline-0A0F1E)](Makefile)
 
-[The Problem](#-the-problem) · [Demo Moments](#-the-two-money-moments) · [Architecture](#-architecture) · [Screenshots](#-screenshots) · [Quickstart](#-quickstart) · [API](#-api-surface) · [Security](#-security--key-handling)
+[What](#-what-lifeline-does) · [Solution](#-the-solution) · [Screenshots](#-screenshots) · [Architecture](#-architecture) · [Install](#-installation) · [Deploy](#-deployment) · [API](#-api-surface) · [Security](#-security--key-handling)
 
 </div>
 
 ---
 
-## 🩺 The Problem
+## 🎯 What LIFELINE Does
+
+In **one sentence:** LIFELINE reads a small business's real bank/GST/EPFO/invoice data, runs it through 8 specialist AI agents in under 3 seconds, and tells the bank exactly what to do — **rescue this one · offer credit to that one · freeze that one, it's a fraud ring.**
+
+For **each MSME** it produces:
+- ✅ A profile-weighted **health score** (0-100) with runway in days, six SHAP-explained dimensions, and a plain-Hinglish message the owner can actually understand.
+- ✅ A **rescue recommendation** with concrete IDBI products (TReDS, WC line, CGTMSE, Growth Line), sized in ₹, with reason chain and required documents.
+- ✅ A **fraud verdict** — LOW/MED/HIGH — backed by a money-flow graph, cycle detection, and an integrity gate that suppresses lending on HIGH.
+- ✅ A **hash-chained audit trail** so the CRO can prove no decision was tampered with.
+
+For the **bank as a whole** it produces:
+- ✅ An **RM Action Queue** — a ranked to-do list answering "who do I call first today?" with the ₹ opportunity attached.
+- ✅ A **Portfolio Command Center** — book-level totals: financeable receivables, fraud exposure blocked, MSMEs rescued before distress.
+- ✅ A **Model Card** exportable as JSON/Markdown for the Model Risk file, aligned with RBI FREE-AI (2025).
+
+## 💡 The Solution
+
+**Problem:** Indian MSMEs die of cash-flow asphyxiation the bank only notices *after* the NPA books it. Meanwhile fraud rings walk away with working-capital loans that honest MSMEs get refused.
+
+**Solution:** A multi-agent AI system that answers the two questions every RM actually has —
+
+> 🩺 *"Which of my customers do I call **first today** — and with what offer?"*
+> 🔴 *"Which 'healthy-looking' customer is actually a fraud ring?"*
+
+— by combining deterministic evidence checks, a NetworkX money-flow graph for fraud, a LightGBM distress classifier with SHAP for the score, and Claude Haiku 4.5 to translate the whole thing into Hinglish for the owner and a formal RM brief for the banker. Every decision is hash-chained. The demo is fully offline.
+
+## 🏥 The Original Problem
 
 India has **6.3 crore MSMEs**. Most don't die of bad businesses — they die of **cash-flow asphyxiation**: receivables stuck 90+ days, GST credits locked, one anchor buyer paying late. By the time a bank's NPA report notices, the business is already dead.
 
@@ -144,34 +170,131 @@ flowchart LR
 
 > Thin-file ≠ low score: Anita's missing GST lowers **confidence**, never her score. Financial inclusion, engineered.
 
-## 🚀 Quickstart
+## 📦 Installation
+
+### Prerequisites
+
+- **Python 3.11** (`python3.11 --version` — install from [python.org](https://www.python.org/downloads/) if missing)
+- **Node.js 18+** (`node --version` — install from [nodejs.org](https://nodejs.org))
+- **libomp** on macOS for LightGBM (`brew install libomp` — only if you see a LightGBM load error)
+- **Git** (`git --version`)
+
+### One-shot install & run — 60 seconds
 
 ```bash
+# 1. Clone the repo
 git clone https://github.com/jaisogani-ai/Lifeline-Intelligence-.git
 cd Lifeline-Intelligence-
-make demo        # seeds DB → trains LightGBM → warms caches → backend :8000 + frontend :5173 → opens browser
+
+# 2. Do everything: install deps, seed data, train the model, warm caches,
+#    start the backend on :8000 and frontend on :5173, open the browser
+make demo
 ```
 
-<details>
-<summary>Manual steps / all make targets</summary>
+That's it. Your browser opens at `http://localhost:5173` with demo mode primed.
+
+### Step-by-step install (if you prefer manual control)
 
 ```bash
-make install     # python venv + pip + npm install
-make seed        # regenerate DB, model, explainer cache (idempotent)
-make backend     # uvicorn on :8000  (OpenAPI docs at /docs)
-make frontend    # vite on :5173
-make test        # 38-test pytest suite (~2s, fully offline)
-make smoke       # hits every endpoint × 5 personas
-make stop        # kill background servers
+# 1. Backend — Python venv + dependencies
+python3.11 -m venv backend/.venv
+backend/.venv/bin/pip install --upgrade pip
+backend/.venv/bin/pip install -r backend/requirements.txt
+
+# 2. Frontend — Node dependencies
+cd frontend && npm install && cd ..
+
+# 3. Seed synthetic data + train LightGBM + warm explainer cache (~30s)
+backend/.venv/bin/python -m backend.data.seed
+
+# 4. Backend — FastAPI on :8000  (OpenAPI docs at /docs)
+backend/.venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8000
+#    …in another terminal:
+
+# 5. Frontend — Vite dev server on :5173
+cd frontend && npm run dev
 ```
 
-**Optional — live Claude explanations:** copy `backend/.env.example` → `backend/.env`, add your `ANTHROPIC_API_KEY`. Without it, pre-written templates load — the demo never depends on the network.
+Then open **http://localhost:5173**.
 
-**Demo mode:** press **D** (or add `?demo=1`) → auto-plays Meera's rescue then Suresh's fraud catch.
+### Enable live Claude explanations (optional)
 
-**Deep links:** `/?view=banker&tab=fraud&msme=suresh` jumps straight to any screen.
+Without a key, the Explainer agent uses pre-written templates and the demo works perfectly. With a key, you get warm, personalised Hinglish per MSME (cached to disk — one-time network cost).
 
-</details>
+```bash
+# Copy the template
+cp backend/.env.example backend/.env
+
+# Edit backend/.env and paste your key:
+#   ANTHROPIC_API_KEY=sk-ant-api03-...
+# Optional — model choice (only these two are allowed by code):
+#   ANTHROPIC_MODEL=claude-haiku-4-5-20251001   ← default, cheapest
+#   ANTHROPIC_MODEL=claude-sonnet-5              ← higher quality
+
+# Lock the file so only you can read it
+chmod 600 backend/.env
+
+# Re-seed to warm the explainer cache with real Claude responses
+rm -f backend/data/explainer_cache.json
+backend/.venv/bin/python -m backend.data.seed
+```
+
+> **Your key never leaves `backend/.env` on your machine.** It's `.gitignore`'d, `.dockerignore`'d, and audited: `git log -p | grep sk-ant` returns nothing. See [Security](#-security--key-handling).
+
+### All available commands
+
+| Command | What it does |
+|---|---|
+| `make demo` | One-shot: install + seed + start both servers + open browser |
+| `make install` | Python venv + pip install + npm install |
+| `make seed` | Regenerate DB, LightGBM model, explainer cache (idempotent) |
+| `make backend` | Start FastAPI on :8000 |
+| `make frontend` | Start Vite dev server on :5173 |
+| `make test` | Run the 38-test pytest suite (~2s, fully offline) |
+| `make smoke` | Hit every endpoint × 5 personas |
+| `make stop` | Kill background backend/frontend processes |
+| `make clean` | Delete DB, model, and cache files |
+
+### Try the demo shortcuts
+
+- **Press `D`** anywhere → auto-plays Meera's 43→220d rescue, then Suresh's fraud catch
+- **`?demo=1`** in the URL → same thing on first load
+- **Deep links** for docs / links you share:
+  - `/?view=banker&tab=queue` — RM Action Queue
+  - `/?view=banker&tab=fraud&msme=suresh` — Fraud Forensics on Suresh
+  - `/?view=msme&msme=meera` — Meera's Health Card
+  - `/?view=banker&tab=audit` — Audit + Model Card
+  - `/docs` — OpenAPI spec (Swagger UI, branded as ULI/OCEN Integration Spec)
+
+## 🚢 Deployment
+
+LIFELINE ships as a **single Docker container** — FastAPI serves the built React frontend from the same origin, so there's no CORS to configure.
+
+### Render.com (free tier, no card)
+
+Best free option. Blueprint file included — Render prompts you for the API key at deploy time so it never touches the repo.
+
+1. Push this repo to GitHub
+2. render.com → **New +** → **Blueprint** → select this repo
+3. Paste `ANTHROPIC_API_KEY` when prompted → **Apply**
+4. ~6-8 min build, live at `https://<name>.onrender.com`
+
+### Hugging Face Spaces (free CPU basic)
+
+1. huggingface.co → **New Space** → **SDK: Docker** → **Template: Blank**
+2. Push this repo to the Space's git remote
+3. **Settings → Variables and secrets** → add `ANTHROPIC_API_KEY` as a **Secret**
+4. Live at `https://<user>-<space>.hf.space`
+
+### Local Docker
+
+```bash
+docker build -t lifeline .
+docker run -p 7860:7860 --env-file backend/.env lifeline
+# open http://localhost:7860
+```
+
+Full deployment walkthrough with troubleshooting: [`DEPLOY.md`](DEPLOY.md).
 
 ## 🔌 API Surface
 
